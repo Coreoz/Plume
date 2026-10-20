@@ -14,7 +14,7 @@
     <description>Gather versions of various libraries used by Plume</description>
 
     <properties>
-        <wisp.version>2.5.0</wisp.version>
+        <wisp.version>2.6.0-SNAPSHOT</wisp.version>
         <cron.version>1.6.2</cron.version>
         <guice.version>7.0.0</guice.version>
         <asm.version>9.11</asm.version>
