@@ -3,11 +3,14 @@ package com.coreoz.plume.db.querydsl.generation;
 import java.io.IOException;
 import java.lang.annotation.Annotation;
 
+import jakarta.annotation.Generated;
+
 import com.coreoz.plume.db.querydsl.crud.CrudEntityQuerydsl;
 import com.fasterxml.jackson.databind.JsonSerializer;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
 import com.fasterxml.jackson.databind.util.Converter;
+import com.querydsl.codegen.BeanSerializer;
 import com.querydsl.codegen.EntityType;
 import com.querydsl.codegen.Property;
 import com.querydsl.codegen.SerializerConfig;
@@ -21,9 +24,10 @@ public class IdBeanSerializer extends ExtendedBeanSerializer {
 	private boolean useJacksonAnnotation;
 
 	public IdBeanSerializer() {
+		super(BeanSerializer.DEFAULT_JAVADOC_SUFFIX, Generated.class);
 		setPrintSupertype(true);
 
-		this.useJacksonAnnotation = false;
+		this.useJacksonAnnotation = true;
 	}
 
 	@Override

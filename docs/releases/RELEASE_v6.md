@@ -1,4 +1,4 @@
-Plume 6 modernizes the Java dependency stack of the Plume ecosystem. It is a major release because several dependencies shared by all Plume modules are upgraded to a new major version that carries breaking changes: OkHttp 4 -> 5 (with the `okhttp` -> `okhttp-jvm` artifact rename), JUnit 5 -> 6, Simple Java Mail 8 -> 9, Flyway 10 -> 13, HikariCP 6 -> 7, Logback 1.5 -> 1.6 and Jackson 2.18 -> 2.22.
+Plume 6 modernizes the Java dependency stack of the Plume ecosystem. It is a major release because several dependencies shared by all Plume modules are upgraded to a new major version that carries breaking changes: OkHttp 4 -> 5 (with the `okhttp` -> `okhttp-jvm` artifact rename), JUnit 5 -> 6, Simple Java Mail 8 -> 9, Flyway 10 -> 13, HikariCP 6 -> 7, Logback 1.5 -> 1.6, Jackson 2.18 -> 2.22, Jersey 3 -> 4 (Jakarta EE 11) and the Querydsl fork (`com.querydsl` -> `io.github.openfeign.querydsl`).
 
 The Plume source code itself is barely impacted by this release: most of the migration work is located in the `pom.xml` files and in the application code that calls the upgraded libraries directly (mail building, HTTP client, database migrations, logging configuration). On most projects, the migration should not take more than 1 hour of work. If there is an upgrade issue, please [reach out](https://github.com/Coreoz/Plume/discussions).
 
@@ -9,6 +9,7 @@ After the migration, a full testing phase should be performed, although the main
 - HTTP calls, if the application uses OkHttp or Retrofit: the artifact has been renamed and OkHttp 5 changes some public APIs.
 - Database migrations and connection pool configuration (Flyway and HikariCP).
 - Logging configuration, if the application customizes Logback appenders or layouts.
+- Querydsl code generation, if the project keeps its own `QuerydslGenerator` (the generator API of the fork changed).
 
 Changelog
 -------------
@@ -20,6 +21,9 @@ Changelog
 - HikariCP 6 -> 7
 - Logback 1.5 -> 1.6
 - Jackson 2.18 -> 2.22
+- Jersey 3 -> 4 (Jakarta EE 11): `jakarta.ws.rs` 4.0, hk2 4.0.3 and Grizzly 4.1.0
+- Querydsl: migration to the maintained OpenFeign fork (`io.github.openfeign.querydsl`, 7.7)
+- Plume Admin: jbcrypt is replaced by `at.favre.lib:bcrypt` (`0.10.2`), existing hashes remain valid
 - Plume Admin: JJWT 0.12 -> 0.13 and OkHttp 4 -> 5
 - Removal of `GuiceJacksonWithMetricsModule`, use `GuiceJacksonModule` instead
 
@@ -38,17 +42,17 @@ These versions are managed by the Plume BOM, so they should not be set in a proj
 | com.typesafe:config | 1.4.3 | 1.4.9 |
 | org.simplejavamail:simple-java-mail | 8.12.2 | 9.3.5 |
 | com.zaxxer:HikariCP | 6.0.0 | 7.1.0 |
-| com.querydsl:querydsl-sql | 5.1.0 | 5.1.0 |
+| io.github.openfeign.querydsl:querydsl-sql | 5.1.0 | 7.7 (fork OpenFeign) |
 | org.flywaydb:flyway-core | 10.19.0 | 13.10.3 |
 | com.h2database:h2 | 2.3.232 | 2.5.252 |
 | jackson (databind, core, jsr310) | 2.18.0 | 2.22.3 |
 | com.fasterxml.jackson.core:jackson-annotations | 2.18.0 | 2.22 |
-| jersey (org.glassfish.jersey.*) | 3.0.17 | 3.1.12 |
+| jersey (org.glassfish.jersey.*) | 3.0.17 | 4.0.3 |
 | io.swagger.core.v3:swagger-* | 2.2.23 | 2.2.55 |
 | org.glassfish.hk2:guice-bridge | 3.1.1 | 4.0.3 |
 | commons-validator:commons-validator | 1.9.0 | 1.11.0 |
 | io.dropwizard.metrics:metrics-* | 4.2.28 | 4.2.40 |
-| io.github.classgraph:classgraph | 4.8.177 | 5.0.0 |
+| io.github.classgraph:classgraph | 4.8.177 | 4.8.177 (pinned, see below) |
 | org.apache.maven:maven-model | 3.9.9 | 3.10.0 |
 | com.pivovarit:throwing-function | 1.5.1 | 1.6.1 |
 | org.junit.jupiter:junit-jupiter | 5.11.3 | 6.1.3 |
@@ -56,8 +60,15 @@ These versions are managed by the Plume BOM, so they should not be set in a proj
 | org.mockito:mockito-core | 5.14.2 | 5.24.0 |
 | com.squareup.okhttp3:okhttp | 4.12.0 | 5.5.0 (`okhttp-jvm`) |
 | io.jsonwebtoken:jjwt-* (Plume Admin) | 0.12.6 | 0.13.0 |
+| org.glassfish.grizzly:grizzly-* | 4.0.2 | 4.1.0 |
+| org.webjars:swagger-ui | 5.17.14 | 5.33.2 |
+| org.javassist:javassist | 3.30.2-GA | 3.33.0-GA |
+| com.fasterxml.jackson.dataformat:jackson-dataformat-yaml | 2.22.1 | 2.22.3 |
+| at.favre.lib:bcrypt (Plume Admin) | jbcrypt 0.4.3 | 0.10.2 |
 
-Other dependencies are unchanged: `guice-junit` 1.0.1, `wisp` 2.5.0, `cron` 1.6.2, `jbcrypt` 0.4.3, `login-time-attack-protector` 1.0.0, `grizzly` 4.0.2, `swagger-ui` 5.17.14 and `javassist` 3.30.2-GA.
+Other dependencies are unchanged: `guice-junit` 1.0.1, `wisp` 2.5.0, `cron` 1.6.2 and `login-time-attack-protector` 1.0.0.
+
+`classgraph` is deliberately **kept at `4.8.177`**: `swagger-core` (`swagger-jaxrs2-jakarta`) still calls `ClassGraph.enableAllInfo()`, which was removed in classgraph 5. Mounting classgraph 5 breaks the `/api/swagger` endpoint at runtime.
 
 Upgrade instructions from 5.x to 6.x
 -------------------------------------
@@ -169,6 +180,40 @@ Jackson is upgraded to 2.22. Since `jackson-annotations` no longer receives patc
 
 No code migration is expected. If the application manipulates Jackson internals or relies on specific serialization behaviors, review the [Jackson 2.22 release notes](https://github.com/FasterXML/jackson/wiki/Jackson-Release-2.22).
 
+### Jersey 3 -> 4 (Jakarta EE 11)
+Jersey is upgraded from 3.1 to 4.0.3, which moves Plume to Jakarta EE 11. This is a **breaking change for consumers that use the Jersey / Jakarta REST APIs directly**.
+
+- **Java 17 is required** (it is already the Plume 6 baseline; Jersey 4 compiles with `release=17`).
+- **Jakarta REST 3.1 -> 4.0**: the `jakarta.ws.rs` API is now `4.0`. The `jakarta.ws.rs.*` packages are unchanged, but the API level follows Jakarta EE 11: check any direct usage of the JAX-RS API.
+- **hk2 4.0.3**: the injection implementation is aligned on a single version (Jersey 3 mixed hk2 3.x and 4.x on the classpath).
+- **Grizzly 4.1.0** is pulled by Jersey 4. Grizzly 5.0.3 is **not** used: it is only available in Jersey 5, which is still a milestone.
+- **Swagger UI webjar path**: the `swagger-ui` version managed by the BOM is now `5.33.2`, and the path of the webjar is hard-coded in the Swagger page (`src/main/resources/statics/index.html`). If the project copied this page, replace `webjars/swagger-ui/5.17.14/…` by `webjars/swagger-ui/5.33.2/…` (3 references: `swagger-ui-bundle.js`, `swagger-ui-standalone-preset.js` and `swagger-ui.css`).
+- **Generated projects**: the archetype now targets Java 25 and declares the unshaded `guice` artifact (classifier `classes`) together with `org.ow2.asm:asm` (`9.11`), required for Guice to handle Java 25 bytecode.
+
+Regression risks to check after the migration:
+- the Swagger page and the `/api/swagger` endpoint (`swagger-jaxrs2-jakarta` is produced by the Eclipse Transformer and targets an older Jakarta REST API);
+- the runtime behaviour of the Grizzly HTTP container (startup, endpoints);
+- any custom Jersey `Feature`, `ContainerRequestFilter`, `ExceptionMapper` or `ParamConverterProvider`.
+
+### Querydsl: migration to the OpenFeign fork
+Querydsl is now provided by the maintained fork [`io.github.openfeign.querydsl`](https://github.com/OpenFeign/querydsl) (version `7.7`), replacing the dormant `com.querydsl` (last release 5.1.0, January 2024).
+
+- **Only the Maven coordinates change**: the `com.querydsl.*` packages and the runtime API are unchanged, so no source change is required for the code that *uses* Querydsl (`SQLQuery`, `RelationalPathBase`, the generated `Q*` classes…). `plume-db-querydsl` and `plume-db-querydsl-codegen` bring the fork through the BOM.
+- **If the project declares Querydsl explicitly**, replace the groupId:
+  ```xml
+  <dependency>
+      <groupId>io.github.openfeign.querydsl</groupId>
+      <artifactId>querydsl-sql</artifactId>
+  </dependency>
+  ```
+- **The code generator API changed.** If the project keeps its own `QuerydslGenerator` (the class generated by the Plume archetype), it must be updated:
+  - `MetaDataExporter` no longer has fluent setters: build a `MetadataExporterConfigImpl` and pass it to `new MetaDataExporter(config)` (`setConfiguration(...)` is still available);
+  - `setNamingStrategy(...)` / `setBeanSerializer(...)` become `setNamingStrategyClass(Class)` / `setBeanSerializerClass(Class)`: the anonymous implementations must become **named classes** (with a no-argument constructor);
+  - `setExportBeans(true)` and `setBeanPrintSupertype(true)` must now be set explicitly (the fork defaults both to `false`);
+  - the JSR 310 types were renamed: `JSR310InstantType` → `InstantType`, `JSR310LocalDateType` → `LocalDateType`, `JSR310LocalTimeType` → `LocalTimeType`, `JSR310LocalDateTimeType` → `LocalDateTimeType`, `JSR310ZonedDateTimeType` → `ZonedDateTimeType` (same for `OffsetDateTimeType` / `OffsetTimeType`);
+  - `plume-db-querydsl-codegen`'s `IdBeanSerializer` can be used directly as the bean serializer class: it enables the Jackson annotations by default.
+- **The generated code changes.** The fork's templates add `@SuppressWarnings("this-escape")` and a `StringTemplate` import, order the property annotations differently, and use `jakarta.annotation.Generated`. Regenerating the `Q*` and bean classes therefore produces a diff to review and commit.
+
 ### Logback 1.5 -> 1.6
 Logback 1.6 is a drop-in replacement for 1.5, but it removes members (variables, methods and classes) that had been deprecated for a long time. Logback 1.6 requires Java 11 at runtime.
 
@@ -183,6 +228,7 @@ Plume Admin follows the same dependency upgrades as Plume:
 
 - **JJWT 0.12 -> 0.13**: this release only makes a previously private constructor public, so it is a drop-in upgrade. If JJWT is manipulated directly, see the [JJWT changelog](https://github.com/jwtk/jjwt/blob/master/CHANGELOG.md).
 - **OkHttp 4 -> 5**: see [OkHttp 4 -> 5](#okhttp-4---5-the-artifact-is-renamed-okhttp-jvm). Note that the `plume-admin-api-log` module relies on OkHttp, so the artifact rename also applies to the HTTP clients configured with `RetrofitHelperLogApi`.
+- **jbcrypt -> `at.favre.lib:bcrypt` 0.10.2**: the password hashing library has been replaced by a maintained equivalent. The `HashService` API is unchanged and the produced hashes stay compatible (`$2a$`), so existing passwords remain valid. If the project relied on the transitive `de.svenkubiak:jBCrypt` artifact, declare `at.favre.lib:bcrypt` explicitly.
 
 Use the Plume Admin version aligned by the `plume-dependencies` BOM.
 
@@ -199,3 +245,4 @@ After the migration, a full testing phase should be performed, in particular:
 - Exercise the mail sending path, if the application builds e-mails.
 - Exercise the HTTP client paths (OkHttp and, if used, Retrofit), including file upload and download.
 - Verify the logging configuration and, if used, the monitoring endpoints (`plume-web-jersey-monitoring`).
+- Regenerate the Querydsl classes with the updated generator and review the diff (see [Querydsl](#querydsl-migration-to-the-openfeign-fork)).

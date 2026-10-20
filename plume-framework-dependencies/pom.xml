@@ -17,6 +17,7 @@
         <wisp.version>2.5.0</wisp.version>
         <cron.version>1.6.2</cron.version>
         <guice.version>7.0.0</guice.version>
+        <asm.version>9.11</asm.version>
         <dagger.version>2.60.1</dagger.version>
         <guava.version>33.7.2-jre</guava.version>
         <jakarta-inject.version>2.0.1</jakarta-inject.version>
@@ -26,19 +27,19 @@
         <config.version>1.4.9</config.version>
         <simple-java-mail.version>9.3.5</simple-java-mail.version>
         <hikaricp.version>7.1.0</hikaricp.version>
-        <querydsl.version>5.1.0</querydsl.version>
+        <querydsl.version>7.7</querydsl.version>
         <flyway.version>13.10.3</flyway.version>
         <h2.version>2.5.252</h2.version>
         <jackson.version>2.22.3</jackson.version>
         <jackson-annotations.version>2.22</jackson-annotations.version>
-        <jersey.version>3.1.12</jersey.version>
+        <jersey.version>4.0.3</jersey.version>
         <swagger.version>2.2.55</swagger.version>
         <hk2-guice-bridge.version>4.0.3</hk2-guice-bridge.version>
         <commons-validator.version>1.11.0</commons-validator.version>
         <jakarta-annotation.version>3.0.0</jakarta-annotation.version>
         <jakarta-servlet.version>6.1.0</jakarta-servlet.version>
         <dropwizard-metrics.version>4.2.40</dropwizard-metrics.version>
-        <classgraph.version>5.0.0</classgraph.version>
+        <classgraph.version>4.8.177</classgraph.version>
         <maven-model.version>3.10.0</maven-model.version>
         <throwing-function.version>1.6.1</throwing-function.version>
 
@@ -128,6 +129,18 @@
                 <artifactId>guice</artifactId>
                 <version>${guice.version}</version>
             </dependency>
+            <!-- unshaded Guice (with the ASM dependency) required for Java 25 bytecode support -->
+            <dependency>
+                <groupId>com.google.inject</groupId>
+                <artifactId>guice</artifactId>
+                <version>${guice.version}</version>
+                <classifier>classes</classifier>
+            </dependency>
+            <dependency>
+                <groupId>org.ow2.asm</groupId>
+                <artifactId>asm</artifactId>
+                <version>${asm.version}</version>
+            </dependency>
             <dependency>
                 <groupId>com.google.dagger</groupId>
                 <artifactId>dagger</artifactId>
@@ -189,12 +202,12 @@
                 <version>${hikaricp.version}</version>
             </dependency>
             <dependency>
-                <groupId>com.querydsl</groupId>
+                <groupId>io.github.openfeign.querydsl</groupId>
                 <artifactId>querydsl-sql</artifactId>
                 <version>${querydsl.version}</version>
             </dependency>
             <dependency>
-                <groupId>com.querydsl</groupId>
+                <groupId>io.github.openfeign.querydsl</groupId>
                 <artifactId>querydsl-sql-codegen</artifactId>
                 <version>${querydsl.version}</version>
             </dependency>
@@ -254,15 +267,15 @@
                 <artifactId>jackson-datatype-jsr310</artifactId>
                 <version>${jackson.version}</version>
             </dependency>
+            <dependency>
+                <groupId>com.fasterxml.jackson.dataformat</groupId>
+                <artifactId>jackson-dataformat-yaml</artifactId>
+                <version>${jackson.version}</version>
+            </dependency>
             <!-- Jersey -->
             <dependency>
                 <groupId>org.glassfish.jersey.containers</groupId>
                 <artifactId>jersey-container-servlet</artifactId>
-                <version>${jersey.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>org.glassfish.jersey.containers</groupId>
-                <artifactId>jersey-container-servlet-core</artifactId>
                 <version>${jersey.version}</version>
             </dependency>
             <dependency>
