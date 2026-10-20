@@ -26,6 +26,7 @@ Changelog
 - Plume Admin: jbcrypt is replaced by `at.favre.lib:bcrypt` (`0.10.2`), existing hashes remain valid
 - Plume Admin: JJWT 0.12 -> 0.13 and OkHttp 4 -> 5
 - Removal of `GuiceJacksonWithMetricsModule`, use `GuiceJacksonModule` instead
+- Removal of `TimeProvider` / `SystemTimeProvider` (plume-services), use `java.time.Clock` instead
 
 Dependency versions
 -------------------
@@ -65,8 +66,9 @@ These versions are managed by the Plume BOM, so they should not be set in a proj
 | org.javassist:javassist | 3.30.2-GA | 3.33.0-GA |
 | com.fasterxml.jackson.dataformat:jackson-dataformat-yaml | 2.22.1 | 2.22.3 |
 | at.favre.lib:bcrypt (Plume Admin) | jbcrypt 0.4.3 | 0.10.2 |
+| com.coreoz:wisp | 2.5.0 | 2.6.0 |
 
-Other dependencies are unchanged: `guice-junit` 1.0.1, `wisp` 2.5.0, `cron` 1.6.2 and `login-time-attack-protector` 1.0.0.
+Other dependencies are unchanged: `guice-junit` 1.0.1, `cron` 1.6.2 and `login-time-attack-protector` 1.0.0.
 
 `classgraph` is deliberately **kept at `4.8.177`**: `swagger-core` (`swagger-jaxrs2-jakarta`) still calls `ClassGraph.enableAllInfo()`, which was removed in classgraph 5. Mounting classgraph 5 breaks the `/api/swagger` endpoint at runtime.
 
@@ -235,9 +237,27 @@ Use the Plume Admin version aligned by the `plume-dependencies` BOM.
 ### Plume File
 Plume File is aligned by the `plume-dependencies` BOM and does not require any specific migration for this release.
 
+### `TimeProvider` and `SystemTimeProvider` removed from `plume-services`
+The `com.coreoz.plume.services.time.TimeProvider` and `com.coreoz.plume.services.time.SystemTimeProvider` types have been **removed** from `plume-services` (they were already deprecated since Plume 5). The `Clock` remains the single time source of the framework: it is still exposed by `ClockProvider` and can be replaced in tests by `MockedClock` from `plume-test` (bind `Clock.class` to `MockedClock`).
+
+Replace the removed abstraction by the standard `java.time.Clock`:
+
+| Removed API | Replacement |
+| --- | --- |
+| `timeProvider.currentTime()` | `clock.millis()` |
+| `timeProvider.currentInstant()` | `clock.instant()` |
+| `timeProvider.currentLocalDate()` | `LocalDate.now(clock)` |
+| `timeProvider.currentDateTime()` | `LocalDateTime.now(clock)` |
+
+The Guice and Dagger bindings for the removed types are gone as well: only the `Clock` binding is kept.
+
+This also applies to `plume-scheduler`: the `PlumeTimeProvider` adapter (which wrapped the injected `Clock` into a Wisp `TimeProvider`) has been removed, and the scheduler is now configured directly with the injected `Clock`.
+
+On the Wisp side, the BOM now references `wisp` 2.6.0. `SchedulerConfig` is configured with a `java.time.Clock` (`SchedulerConfig.builder().clock(...)`), and the Wisp `com.coreoz.wisp.time.TimeProvider` / `SystemTimeProvider` types are deprecated, with their removal planned in Wisp 3.0.0. For binary compatibility with Wisp 2.x, `builder().timeProvider(...)` and `getTimeProvider()` remain available: the provided `TimeProvider` is adapted to a `Clock` (the scheduler itself only reads the `Clock`).
+
 ### Removed and deprecated Plume APIs
 - `GuiceJacksonWithMetricsModule` (plume-web-jersey-monitoring) has been removed. Replace it by `GuiceJacksonModule` in the application Guice modules. The project archetype already installs `GuiceJacksonModule`.
-- `TimeProvider` and `SystemTimeProvider` (plume-services) are deprecated: use the standard `java.time.Clock` instead (see the [Plume 5 migration guide](RELEASE_v5.md#timeprovider-deprecated-to-use-clock-instead)).
+- `TimeProvider` and `SystemTimeProvider` (plume-services) have been **removed**: use the standard `java.time.Clock` instead (see [TimeProvider and SystemTimeProvider removed from plume-services](#timeprovider-and-systemtimesprovider-removed-from-plume-services)).
 
 ### Post-migration validation
 After the migration, a full testing phase should be performed, in particular:
