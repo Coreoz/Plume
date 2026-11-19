@@ -19,3 +19,4 @@ log/
 target/
 
 *.xlsx
+.zed/settings.json
