@@ -5,10 +5,12 @@ import com.coreoz.plume.mail.guice.GuiceMailModule;
 import com.dumbster.smtp.SimpleSmtpServer;
 import com.dumbster.smtp.SmtpMessage;
 import com.google.inject.Guice;
+import jakarta.mail.Message;
 import lombok.SneakyThrows;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.simplejavamail.api.email.Email;
+import org.simplejavamail.api.email.Recipient;
 import org.simplejavamail.api.mailer.Mailer;
 import org.simplejavamail.email.EmailBuilder;
 
@@ -22,7 +24,7 @@ public class MailIntegrationTest {
         try (SimpleSmtpServer dumbster = SimpleSmtpServer.start(2525)) {
             Email newEmail = EmailBuilder
                 .startingBlank()
-                .to("Russell Powell", "rpowell0@whitehouse.gov")
+                .withRecipients(new Recipient("Russell Powell", "rpowell0@whitehouse.gov", Message.RecipientType.TO, null))
                 .withSubject("Plume")
                 .withPlainText("You should check this Java library out!")
                 .buildEmail();

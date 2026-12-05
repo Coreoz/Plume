@@ -14,41 +14,107 @@
     <description>Gather versions of various libraries used by Plume</description>
 
     <properties>
-        <wisp.version>2.5.0</wisp.version>
+        <wisp.version>2.6.0-SNAPSHOT</wisp.version>
         <cron.version>1.6.2</cron.version>
         <guice.version>7.0.0</guice.version>
-        <dagger.version>2.52</dagger.version>
-        <guava.version>33.3.1-jre</guava.version>
-        <jakarta-inject.version>2.0.1</jakarta-inject.version>
-        <lombok.version>1.18.34</lombok.version>
-        <logback.version>1.5.10</logback.version>
+        <asm.version>9.11</asm.version>
+        <dagger.version>2.60.1</dagger.version>
+        <guava.version>33.7.2-jre</guava.version>
+        <lombok.version>1.18.48</lombok.version>
+        <logback.version>1.6.5</logback.version>
         <slf4j.version>2.0.16</slf4j.version>
-        <config.version>1.4.3</config.version>
-        <simple-java-mail.version>8.12.2</simple-java-mail.version>
-        <hikaricp.version>6.0.0</hikaricp.version>
-        <querydsl.version>5.1.0</querydsl.version>
-        <flyway.version>10.19.0</flyway.version>
-        <h2.version>2.3.232</h2.version>
-        <jackson.version>2.18.6</jackson.version>
-        <jersey.version>3.0.17</jersey.version>
-        <swagger.version>2.2.23</swagger.version>
-        <hk2-guice-bridge.version>3.1.1</hk2-guice-bridge.version>
-        <commons-validator.version>1.9.0</commons-validator.version>
-        <jakarta-annotation.version>3.0.0</jakarta-annotation.version>
-        <jakarta-servlet.version>6.1.0</jakarta-servlet.version>
-        <dropwizard-metrics.version>4.2.28</dropwizard-metrics.version>
+        <config.version>1.4.9</config.version>
+        <simple-java-mail.version>9.3.5</simple-java-mail.version>
+        <hikaricp.version>7.1.0</hikaricp.version>
+        <querydsl.version>7.7</querydsl.version>
+        <flyway.version>13.10.3</flyway.version>
+        <h2.version>2.5.252</h2.version>
+        <jackson.version>2.22.3</jackson.version>
+        <jersey.version>4.0.3</jersey.version>
+        <hk2.version>4.0.3</hk2.version>
+        <grizzly.version>4.1.0</grizzly.version>
+        <jakartaee.version>11.0.0</jakartaee.version>
+        <swagger.version>2.2.55</swagger.version>
+        <commons-validator.version>1.11.0</commons-validator.version>
+        <dropwizard-metrics.version>4.2.40</dropwizard-metrics.version>
         <classgraph.version>4.8.177</classgraph.version>
-        <maven-model.version>3.9.9</maven-model.version>
-        <throwing-function.version>1.5.1</throwing-function.version>
+        <maven-model.version>3.10.0</maven-model.version>
+        <throwing-function.version>1.6.1</throwing-function.version>
 
-        <junit.version>5.11.3</junit.version>
+        <junit.version>6.1.3</junit.version>
         <assertj.version>3.27.7</assertj.version>
-        <mockito.version>5.14.2</mockito.version>
+        <mockito.version>5.24.0</mockito.version>
         <guice-junit.version>1.0.1</guice-junit.version>
     </properties>
 
     <dependencyManagement>
         <dependencies>
+            <!-- Jackson family governed by the upstream BOM (imported first: among imported BOMs, the first declared wins) -->
+            <dependency>
+                <groupId>com.fasterxml.jackson</groupId>
+                <artifactId>jackson-bom</artifactId>
+                <version>${jackson.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <!-- Jersey 4 stack governed by the upstream BOMs (Jersey, hk2, Grizzly) and Jakarta EE 11 -->
+            <dependency>
+                <groupId>org.glassfish.jersey</groupId>
+                <artifactId>jersey-bom</artifactId>
+                <version>${jersey.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <dependency>
+                <groupId>org.glassfish.hk2</groupId>
+                <artifactId>hk2-bom</artifactId>
+                <version>${hk2.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <dependency>
+                <groupId>org.glassfish.grizzly</groupId>
+                <artifactId>grizzly-bom</artifactId>
+                <version>${grizzly.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <dependency>
+                <groupId>jakarta.platform</groupId>
+                <artifactId>jakarta.jakartaee-bom</artifactId>
+                <version>${jakartaee.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <!-- Ancillary families governed by their upstream BOM -->
+            <dependency>
+                <groupId>io.swagger.core.v3</groupId>
+                <artifactId>swagger-bom</artifactId>
+                <version>${swagger.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <dependency>
+                <groupId>io.dropwizard.metrics</groupId>
+                <artifactId>metrics-bom</artifactId>
+                <version>${dropwizard-metrics.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <dependency>
+                <groupId>io.github.openfeign.querydsl</groupId>
+                <artifactId>querydsl-bom</artifactId>
+                <version>${querydsl.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <dependency>
+                <groupId>org.junit</groupId>
+                <artifactId>junit-bom</artifactId>
+                <version>${junit.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
             <dependency>
                 <groupId>com.coreoz</groupId>
                 <artifactId>plume-services</artifactId>
@@ -117,15 +183,21 @@
             </dependency>
 
             <dependency>
-                <groupId>jakarta.inject</groupId>
-                <artifactId>jakarta.inject</artifactId>
-                <version>${jakarta-inject.version}</version>
+                <groupId>com.google.inject</groupId>
+                <artifactId>guice</artifactId>
+                <version>${guice.version}</version>
             </dependency>
-
+            <!-- unshaded Guice (with the ASM dependency) required for Java 25 bytecode support -->
             <dependency>
                 <groupId>com.google.inject</groupId>
                 <artifactId>guice</artifactId>
                 <version>${guice.version}</version>
+                <classifier>classes</classifier>
+            </dependency>
+            <dependency>
+                <groupId>org.ow2.asm</groupId>
+                <artifactId>asm</artifactId>
+                <version>${asm.version}</version>
             </dependency>
             <dependency>
                 <groupId>com.google.dagger</groupId>
@@ -188,16 +260,6 @@
                 <version>${hikaricp.version}</version>
             </dependency>
             <dependency>
-                <groupId>com.querydsl</groupId>
-                <artifactId>querydsl-sql</artifactId>
-                <version>${querydsl.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>com.querydsl</groupId>
-                <artifactId>querydsl-sql-codegen</artifactId>
-                <version>${querydsl.version}</version>
-            </dependency>
-            <dependency>
                 <groupId>org.flywaydb</groupId>
                 <artifactId>flyway-core</artifactId>
                 <version>${flyway.version}</version>
@@ -227,130 +289,10 @@
                 <artifactId>h2</artifactId>
                 <version>${h2.version}</version>
             </dependency>
-            <!-- jackson -->
-            <dependency>
-                <groupId>com.fasterxml.jackson.jakarta.rs</groupId>
-                <artifactId>jackson-jakarta-rs-json-provider</artifactId>
-                <version>${jackson.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>com.fasterxml.jackson.core</groupId>
-                <artifactId>jackson-annotations</artifactId>
-                <version>${jackson.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>com.fasterxml.jackson.core</groupId>
-                <artifactId>jackson-databind</artifactId>
-                <version>${jackson.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>com.fasterxml.jackson.core</groupId>
-                <artifactId>jackson-core</artifactId>
-                <version>${jackson.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>com.fasterxml.jackson.datatype</groupId>
-                <artifactId>jackson-datatype-jsr310</artifactId>
-                <version>${jackson.version}</version>
-            </dependency>
-            <!-- Jersey -->
-            <dependency>
-                <groupId>org.glassfish.jersey.containers</groupId>
-                <artifactId>jersey-container-servlet</artifactId>
-                <version>${jersey.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>org.glassfish.jersey.containers</groupId>
-                <artifactId>jersey-container-servlet-core</artifactId>
-                <version>${jersey.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>org.glassfish.jersey.core</groupId>
-                <artifactId>jersey-server</artifactId>
-                <version>${jersey.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>org.glassfish.jersey.core</groupId>
-                <artifactId>jersey-common</artifactId>
-                <version>${jersey.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>org.glassfish.jersey.media</groupId>
-                <artifactId>jersey-media-multipart</artifactId>
-                <version>${jersey.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>org.glassfish.jersey.media</groupId>
-                <artifactId>jersey-media-json-jackson</artifactId>
-                <version>${jersey.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>org.glassfish.jersey.inject</groupId>
-                <artifactId>jersey-hk2</artifactId>
-                <version>${jersey.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>org.glassfish.jersey.containers</groupId>
-                <artifactId>jersey-container-grizzly2-http</artifactId>
-                <version>${jersey.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>org.glassfish.jersey.test-framework</groupId>
-                <artifactId>jersey-test-framework-core</artifactId>
-                <version>${jersey.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>org.glassfish.jersey.test-framework.providers</groupId>
-                <artifactId>jersey-test-framework-provider-grizzly2</artifactId>
-                <version>${jersey.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.swagger.core.v3</groupId>
-				<artifactId>swagger-annotations-jakarta</artifactId>
-                <version>${swagger.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.swagger.core.v3</groupId>
-				<artifactId>swagger-jaxrs2-jakarta</artifactId>
-                <version>${swagger.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>org.glassfish.hk2</groupId>
-                <artifactId>guice-bridge</artifactId>
-                <version>${hk2-guice-bridge.version}</version>
-            </dependency>
             <dependency>
                 <groupId>commons-validator</groupId>
                 <artifactId>commons-validator</artifactId>
                 <version>${commons-validator.version}</version>
-            </dependency>
-            <!-- Jakarta dependencies -->
-            <dependency>
-                <groupId>jakarta.annotation</groupId>
-                <artifactId>jakarta.annotation-api</artifactId>
-                <version>${jakarta-annotation.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>jakarta.servlet</groupId>
-                <artifactId>jakarta.servlet-api</artifactId>
-                <version>${jakarta-servlet.version}</version>
-            </dependency>
-
-            <!-- metrics -->
-            <dependency>
-                <groupId>io.dropwizard.metrics</groupId>
-                <artifactId>metrics-jvm</artifactId>
-                <version>${dropwizard-metrics.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.dropwizard.metrics</groupId>
-                <artifactId>metrics-json</artifactId>
-                <version>${dropwizard-metrics.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.dropwizard.metrics</groupId>
-                <artifactId>metrics-healthchecks</artifactId>
-                <version>${dropwizard-metrics.version}</version>
             </dependency>
 
             <!-- Pom.xml reader -->
@@ -368,11 +310,6 @@
             </dependency>
 
             <!-- Tests -->
-            <dependency>
-                <groupId>org.junit.jupiter</groupId>
-                <artifactId>junit-jupiter</artifactId>
-                <version>${junit.version}</version>
-            </dependency>
             <dependency>
                 <groupId>org.assertj</groupId>
                 <artifactId>assertj-core</artifactId>

@@ -3,8 +3,8 @@ package com.coreoz.plume.db.querydsl.generation;
 import java.io.IOException;
 import java.lang.annotation.Annotation;
 
-import javax.inject.Inject;
-import javax.inject.Named;
+import jakarta.inject.Inject;
+import jakarta.inject.Named;
 
 import com.coreoz.plume.db.querydsl.crud.CrudEntityQuerydsl;
 import com.fasterxml.jackson.databind.JsonSerializer;
@@ -38,14 +38,14 @@ public class IdBeanSerializer extends ExtendedBeanSerializer {
 	 * (e.g. with {@code MetaDataExporter.setBeanSerializerClass()}), so the
 	 * {@code generatedAnnotationClass} configured on the exporter is honored.
 	 */
-    @Inject
-    public IdBeanSerializer(
-        @Named(CodegenModule.GENERATED_ANNOTATION_CLASS) Class<? extends Annotation> generatedAnnotationClass
-    ) {
-        super(BeanSerializer.DEFAULT_JAVADOC_SUFFIX, generatedAnnotationClass);
-        setPrintSupertype(true);
+	@Inject
+	public IdBeanSerializer(
+		@Named(CodegenModule.GENERATED_ANNOTATION_CLASS) Class<? extends Annotation> generatedAnnotationClass
+	) {
+		super(BeanSerializer.DEFAULT_JAVADOC_SUFFIX, generatedAnnotationClass);
+		setPrintSupertype(true);
 
-		this.useJacksonAnnotation = false;
+		this.useJacksonAnnotation = true;
 	}
 
 	@Override

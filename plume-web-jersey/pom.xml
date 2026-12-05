@@ -84,8 +84,8 @@
 
 		<dependency>
 			<groupId>com.squareup.okhttp3</groupId>
-			<artifactId>okhttp</artifactId>
-			<version>4.12.0</version>
+			<artifactId>okhttp-jvm</artifactId>
+			<version>5.5.0</version>
 			<optional>true</optional>
 		</dependency>
 

@@ -18,7 +18,7 @@ public class SchedulerProvider implements Provider<Scheduler> {
 		this.scheduler = new Scheduler(
 			SchedulerConfig
 				.builder()
-				.timeProvider(new PlumeTimeProvider(clock))
+				.clock(clock)
 				.build()
 		);
 	}
